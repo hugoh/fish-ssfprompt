@@ -22,12 +22,16 @@ end
 function __ssfprompt_start --on-event fish_prompt
     __ssfprompt_cancel
     set -g __ssfprompt_vcs ''
+    set -l definition (functions --details ssfprompt_vcs_status)
+    # Loaded along with the stock function only: an override may have something to show anywhere.
+    if functions -q __ssfprompt_repo_type
+        __ssfprompt_repo_type >/dev/null; or return
+    end
     set -l tmp $TMPDIR /tmp
     # Each lookup has its own directory, so a cancelled one can't be mistaken for this one.
     set -g __ssfprompt_dir (command mktemp -d $tmp[1]/ssfprompt.XXXXXX 2>/dev/null)
     or return
     set -l fish (status fish-path)
-    set -l definition (functions --details ssfprompt_vcs_status)
     command $fish --no-config -c '
         source $argv[1]
         ssfprompt_vcs_status >$argv[2]/partial
