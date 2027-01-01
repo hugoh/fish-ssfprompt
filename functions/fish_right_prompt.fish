@@ -1,3 +1,4 @@
 function fish_right_prompt
-  __fish_git_prompt "%s"
+    contains -- --final-rendering $argv; and return
+    echo -n $__ssfprompt_vcs
 end

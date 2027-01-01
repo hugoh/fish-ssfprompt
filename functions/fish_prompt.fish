@@ -6,16 +6,16 @@ function fish_prompt
         set_color $fish_color_separator
         echo -n "@"
         set_color $fish_color_host
-        echo -n (prompt_hostname)" " 
+        echo -n (prompt_hostname)" "
     end
     set_color $fish_color_cwd
     echo -n (prompt_pwd)
     if test $last_status -eq 0
-      set_color $fish_color_separator
-      echo -n " "
+        set_color $fish_color_separator
+        echo -n " "
     else
-      set_color $fish_color_separator_error
-      echo -n "!"
+        set_color $fish_color_separator_error
+        echo -n "!"
     end
     echo -n "> "
     set_color normal

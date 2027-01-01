@@ -1,0 +1,5 @@
+# Tools that only CI takes from mise (MISE_ENV=ci); locally, the tests use the
+# fish and jj on PATH.
+[tools]
+fish = "4.10.0"
+jj = "0.48.0"
