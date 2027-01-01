@@ -215,6 +215,41 @@ class AsyncTest(Sandbox):
         )
         Shell(self, self.git_repo()).wait_for("MINE")
 
+    def test_no_lookup_outside_a_repository(self):
+        log = self.home / "log"
+        fake = self.bin / "mktemp"
+        fake.write_text(
+            f'#!/bin/sh\necho call >>{log}\nexec {shutil.which("mktemp")} "$@"\n'
+        )
+        fake.chmod(0o755)
+        repo = self.git_repo("repo", branch="topic")
+        shell = Shell(self, self.work)
+        shell.wait_for("work > ")
+        shell.settle(0.5)
+        self.assertFalse(log.exists())
+        shell.run(f"cd {repo}")
+        shell.wait_for("topic")
+        self.assertTrue(log.exists())
+
+    def test_overridden_status_is_shown_outside_a_repository(self):
+        config = self.home / ".config/fish/conf.d"
+        config.unlink()
+        shutil.copytree(ROOT / "conf.d", config)
+        (config / "my_status.fish").write_text(
+            "function ssfprompt_vcs_status\n    echo MINE\nend\n"
+        )
+        Shell(self, self.work).wait_for("MINE")
+
+    def test_prompt_survives_removal_of_the_current_directory(self):
+        shell = Shell(self, self.work)
+        shell.wait_for("work > ")
+        shell.run(f"command rmdir {self.work}")
+        shell.wait_for("work > ")
+        shell.settle(0.3)
+        shell.run("echo ALI''VE")
+        shell.wait_for("ALIVE")
+        self.assertNotIn("pwd:", shell.output)
+
     def test_missing_tmpdir_leaves_no_files_behind(self):
         repo = self.git_repo()
         self.env["TMPDIR"] = str(self.home / "missing")

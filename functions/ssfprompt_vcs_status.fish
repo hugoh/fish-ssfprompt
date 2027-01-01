@@ -1,15 +1,26 @@
 # Runs in a separate `fish --no-config`, so helpers must be in this file.
 function ssfprompt_vcs_status --description 'Print the version control status of the current directory'
-    set -l dir (pwd -P)
+    switch (__ssfprompt_repo_type)
+        case jj
+            __ssfprompt_jj
+        case git
+            __ssfprompt_git
+    end
+end
+
+# Also runs in the interactive shell before each prompt, so only use builtins.
+function __ssfprompt_repo_type
+    set -l dir (pwd -P 2>/dev/null)
+    or return
     while true
         if test -d $dir/.jj
-            __ssfprompt_jj
+            echo jj
             return
         else if test -e $dir/.git
-            __ssfprompt_git
+            echo git
             return
         end
-        test $dir = /; and return
+        test $dir = /; and return 1
         set dir (path dirname $dir)
     end
 end
